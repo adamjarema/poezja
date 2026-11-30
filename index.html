@@ -425,7 +425,8 @@
     function parsujPlikTekstowy(rawText, zrodlo) {
       const normalized = rawText.replace(/
 /g, "
-").replace(//g, "
+").replace(/
+/g, "
 ").trim();
       if (!normalized) return [];
 
@@ -436,13 +437,9 @@
       for (const blok of bloki) {
         const czysty = blok.trim();
         if (!czysty) continue;
-        const linie = czysty.split("
-");
+        const linie = czysty.split("\n");
         const tytul = linie[0].trim();
-        const tresc = linie.slice(1).join("
-").replace(/^
-+|
-+$/g, "");
+        const tresc = linie.slice(1).join("\n").replace(/^+|+$/g, "");
         if (tytul) {
           wynik.push({ tytul, tresc, zrodlo });
         }
