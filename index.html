@@ -168,10 +168,18 @@
       border-color: var(--ink);
     }
 
-    .siatka-spisu {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 8px;
+    .lista-tytulow {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lista-tytulow.zwiniona {
+      max-height: 132px;
+      overflow-y: auto;
+      padding-right: 4px;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 8px;
     }
 
     .link-wiersza {
@@ -188,6 +196,12 @@
     .link-wiersza:hover {
       border-color: var(--ink);
       background: var(--paper);
+    }
+
+    .akcje-spisu {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 10px;
     }
 
     .wiersz-karta {
@@ -306,7 +320,11 @@
         aria-label="Szukaj po tytule lub fragmencie wiersza"
       />
 
-      <div id="siatka-spisu" class="siatka-spisu"></div>
+      <div id="lista-tytulow" class="lista-tytulow zwiniona"></div>
+
+      <div class="akcje-spisu">
+        <button type="button" id="btn-rozwin-liste">Rozwiń listę (wszystkie)</button>
+      </div>
     </section>
 
     <section id="lista-wierszy" aria-label="Treść wierszy"></section>
@@ -479,7 +497,7 @@
   },
   {
     "title": "bawiłem się",
-    "body": "w chodzenie stópkami\ndotykając stópka stópkę\njedna za drugą\nnie spiesząc się nigdzie\nuważnie to robiąc\n\nteraz stópka za stópkom\npowoli bezpiecznie\nnie śpiesząc się\nsmakować chcę życie\nsmakować miłość\nsmakować Ciebie",
+    "body": "w chodzenie stópkami\ndotykając stópka stópkę\njedna za drugą\nnie spiesząc się nigdzie\nuważnie to robiąc\n\nteraz stópka za stópkkom\npowoli bezpiecznie\nnie śpiesząc się\nsmakować chcę życie\nsmakować miłość\nsmakować Ciebie",
     "source": "wiersze1.txt"
   },
   {
@@ -619,7 +637,7 @@
   },
   {
     "title": "śmiertelna nuda",
-    "body": "klik onet.pl\nklik onet.pl\nklik onet.pl\n\nbzzzzyyyyy\n!\nśmierć\n\nklik google.pl\n     śmierć - zwykle w lp 1. ‘ostateczne\n     ustanie czynności życiowych organizmu;\n     fakt, że ktoś umarł; koniec życia, zgon’\n     2. ‘chwila, w której człowiek umiera,\n     przestaje żyć; umieranie’\n     3. ‘pozbawienie kogoś życia,\n     odebranie sobie życia’\n     4. ‘w sztuce: uosobienie śmierci,\n     szkielet ludzki z kosą w ręku; kostucha’\n\nklik onet.pl\nklik onet.pl\nklik\n\nklik\nn",
+    "body": "klik onet.pl\nklik onet.pl\nklik onet.pl\n\nbzzzzyyyyy\n!\nśmierć\n\nklik google.pl\n     śmierć - zwykle w lp 1. ‘ostateczne\n     ustanie czynności życiowych organizmu;\n     fakt, że ktoś umarł; koniec życia, zgon’\n     2. ‘chwila, w której człowiek umiera,\\n     przestaje żyć; umieranie’\n     3. ‘pozbawienie kogoś życia,\\n     odebranie sobie życia’\n     4. ‘w sztuce: uosobienie śmierci,\\n     szkielet ludzki z kosą w ręku; kostucha’\n\nklik onet.pl\nklik onet.pl\nklik\n\nklik\nn",
     "source": "wiersze2.txt"
   },
   {
@@ -1070,11 +1088,25 @@
 ];
 
     const statusEl = document.getElementById("status-wczytywania");
-    const siatkaSpisuEl = document.getElementById("siatka-spisu");
+    const listaTytulowEl = document.getElementById("lista-tytulow");
     const listaWierszyEl = document.getElementById("lista-wierszy");
     const szukajEl = document.getElementById("szukaj-wierszy");
+    const btnRozwinListe = document.getElementById("btn-rozwin-liste");
 
     let aktualnyIndeks = 0;
+    let listaRozwinieta = false;
+
+    function aktualizujStanListy() {
+      listaTytulowEl.classList.toggle("zwiniona", !listaRozwinieta);
+      btnRozwinListe.textContent = listaRozwinieta
+        ? "Zwiń listę (do 3 linii)"
+        : "Rozwiń listę (wszystkie)";
+    }
+
+    btnRozwinListe.addEventListener("click", () => {
+      listaRozwinieta = !listaRozwinieta;
+      aktualizujStanListy();
+    });
 
     function ustawSkaleCzcionki(skala, idPrzycisku) {
       document.documentElement.style.setProperty("--font-scale", String(skala));
@@ -1119,7 +1151,7 @@
 
     function renderujSpis(filtr = "") {
       const fraza = filtr.trim().toLowerCase();
-      siatkaSpisuEl.innerHTML = "";
+      listaTytulowEl.innerHTML = "";
       let widoczne = 0;
 
       WIERSZE.forEach((wiersz, idx) => {
@@ -1136,7 +1168,7 @@
         przycisk.className = "link-wiersza";
         przycisk.textContent = (idx + 1) + ". " + wiersz.title;
         przycisk.addEventListener("click", () => przejdzDoWiersza(idx));
-        siatkaSpisuEl.appendChild(przycisk);
+        listaTytulowEl.appendChild(przycisk);
       });
 
       statusEl.textContent = fraza
@@ -1177,6 +1209,7 @@
     }
 
     szukajEl.addEventListener("input", () => renderujSpis(szukajEl.value));
+    aktualizujStanListy();
     renderujSpis("");
     renderujWiersze();
   </script>
