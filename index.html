@@ -359,7 +359,7 @@
 
     function parsujPlikTekstowy(tekst) {
       const znormalizowany = tekst.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
-      const bloki = znormalizowany.split(/\n\s*\n+/);
+      const bloki = znormalizowany.split(/\n[ \t]*\n[ \t]*\n+/);
       const wiersze = [];
 
       for (const blok of bloki) {
@@ -372,6 +372,8 @@
         const tresc = linie.slice(1).join("\n").trim();
         if (tytul) {
           wiersze.push({ tytul, tresc });
+        }
+      }
         }
       }
 
