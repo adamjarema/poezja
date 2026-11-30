@@ -26,7 +26,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 76px 0;
+      padding: 0 0 80px 0;
       background: var(--bg);
       color: var(--ink);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -123,7 +123,8 @@
       width: 112px;
       height: 112px;
       object-fit: cover;
-      filter: grayscale(100%);
+      object-position: center 20%;
+      filter: grayscale(100%) contrast(1.08);
       border: 1px solid var(--line);
       flex-shrink: 0;
     }
@@ -167,15 +168,6 @@
       border-color: var(--ink);
     }
 
-    .komunikat-bledu {
-      display: none;
-      border: 1px solid var(--ink);
-      background: var(--bg);
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-
     .siatka-spisu {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -203,13 +195,29 @@
       border: 1px solid var(--line);
       padding: 24px 22px;
       margin-bottom: 20px;
+      scroll-margin-top: 16px;
+    }
+
+    .wiersz-naglowek-rzad {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 14px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line);
     }
 
     .wiersz-karta h3 {
-      margin: 0 0 14px 0;
+      margin: 0;
       font-size: 1.15rem;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed var(--line);
+    }
+
+    .wroc-do-spisu {
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      background: var(--bg);
     }
 
     .wiersz-tresc {
@@ -260,7 +268,7 @@
 <body>
   <header>
     <div class="naglowek-wnetrze">
-      <div class="nadtytul">adam różalski → w i e s z c z u</div>
+      <div class="nadtytul">adam różalski &rarr; w i e s z c z u</div>
       <h1>i z bańki i z nogi</h1>
       <div class="pasek-narzedzi">
         <div class="grupa-czcionki" aria-label="Wielkość czcionki">
@@ -269,7 +277,7 @@
           <button type="button" id="btn-a-norm" class="aktywny">A</button>
           <button type="button" id="btn-a-plus">A+</button>
         </div>
-        <a href="#spis-tresci"><button type="button">Spis tytułów</button></a>
+        <button type="button" id="btn-spis-gorny">Spis tytułów</button>
       </div>
     </div>
   </header>
@@ -287,7 +295,7 @@
 
       <div class="spis-naglowek">
         <h2>Tytuły wierszy</h2>
-        <span id="status-wczytywania" class="status">Wczytywanie z plików...</span>
+        <span id="status-wczytywania" class="status"></span>
       </div>
 
       <input
@@ -298,7 +306,6 @@
         aria-label="Szukaj po tytule lub fragmencie wiersza"
       />
 
-      <div id="komunikat-bledu" class="komunikat-bledu"></div>
       <div id="siatka-spisu" class="siatka-spisu"></div>
     </section>
 
@@ -307,22 +314,766 @@
 
   <nav class="nawigacja-dolna" aria-label="Nawigacja po wierszach">
     <div class="nawigacja-dolna-wnetrze">
-      <button type="button" id="btn-poprzedni"><- poprzedni</button>
+      <button type="button" id="btn-poprzedni">&lt;- poprzedni</button>
       <button type="button" id="btn-gora">^ góra</button>
-      <button type="button" id="btn-dalej">-> dalej</button>
+      <button type="button" id="btn-dalej">-&gt; dalej</button>
     </div>
   </nav>
 
   <script>
-    const PLIKI_WIERSZY = ["wiersze1.txt", "wiersze2.txt", "wiersze3.txt"];
+    const WIERSZE = [
+  {
+    "title": "strach na wróble",
+    "body": "w ugorze stoi\ni zamiast straszyć\nobsrany\nna szczęście\n\noczy mam wielki",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "z zawleczką",
+    "body": "z fajką\nprzez miasto\nprzez ludzi\nsię idzie\n\nz muzyka\nprzez miasto\nprzez ludzi\nsię idzie\n\npo pasach\nprzez życie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "sztuka miłości",
+    "body": "\"w sztuce nie ma miejsca\nna wstyd\"\n\no wiele pytasz\nodpowiedzi twoje\nnoszę w kieszeni\n\no jedno siebie pytam\nnie wstyd ci\ndla niej gram",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "polskojęzyczna",
+    "body": "nauczyli się pisać\npo polsku\ni kłamią\n\na Polak marzy\nnie kłamie\n\nczterdzieści i cztery\nszklane domy\npojednanie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "konsument",
+    "body": "marzenia\nw cenę zamieniłeś\nżonę\ndzieci\nauto\nwszystko już kupiłeś\n\ntwoja cena\njaka\n\nżebrz błagaj",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "by kto inny",
+    "body": "cię nie sprzedał\nby kto inny\ncię nie kupił\n\nmódl się głupi",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "fundament",
+    "body": "państwo prawa\nz zalegalizowanym\nmorderstwem\nw imię\nwolności i wyboru\n\nśmierć\nto nie wybór\nśmierć\nto koniec\n\nja\nwybieram\nŻYCIE",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "trzeźwo",
+    "body": "z każdym łykiem\nbawiłem się lepiej\nz każdym łykiem\nzapominałem bardziej\none mnie kochały\nja kochałem cały świat\n\nrozlałem\n\nteraz ma szklanka sucha\nw mych żyłach tylko krew\nnie spocznę na złotych bluszczach\nwolę zwykłą śmierć",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "koniec ...",
+    "body": "niech gra Getz\nAstrud śpiewa\nsenne bosanovy\na z tobą\nchcę iść\ndo łóżka\nniech włosy twe\npachną\njaśminem\nskóra\nmigdałami\ncyjanem\n\nnie będę\nwstawał",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "pech ...",
+    "body": "miliardy gwiazd\nnade mną\ni właśnie moja\nmusiała spaść\na ja nawet\nnie zdążyłem\nwypowiedzieć\nżyczenia",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "i poszła (wygnana)",
+    "body": "drzwiami\ntrzask\nw pysk\nsłowa dwa rzucone\nniech cię ...\n\ncisza\n\npo\nniej\neden\npłakał\njuż",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "taniec",
+    "body": "usta Monalizy\nmasz\noczy zamknięte\na gałki tańczą\ntańczysz\npięknie\nśpisz\nja\njeszcze chwilkę\npopatrzę\nobejrzę sny\n\nz tobą\npragnę się roztańczyć\n\nteraz śnij\nprzytulę\nsię\ncię\nkradnąc\nz ramion Morfeusza",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "poezja ...",
+    "body": "poeta sztacheta\nbiernie w płocie stoi\n\ndo czasu\n\nsztachetą poetą\nmożna ogłuszyć\n\nnie trzeba wymachiwać\nwystarczy go ruszyć",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "jesienna",
+    "body": "płoną drzewa\nżółknę\npłoniesz ty\n\nogrzej mnie\nnim uschnę\nnim spłoniesz ty",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "bez Niej",
+    "body": "przykurzone łóżko\nwciąż jeszcze gorące\nzapach uniesień\ntrzymam w strzykawce\n\nw gorączce się kładę\ndotykiem bawię\nkolejny raz lubieżnie\nwspomnienia pieszczę",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "zdrajcy",
+    "body": "uczeń zdradza mistrza\nmistrz zdradza idee\n\nmąż zdradza żonę\nżona zdradza sumienie\n\nobywatel zdradza państwo\npaństwo zdradza prawo\n\nja zdradzę siebie\nnie mogę zdradzać ciebie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "jak co dzień",
+    "body": "tarot postawiony\nżycie przeczytane\njutro ma padać\nsąd ostateczny\nzmartwychwstanie\n\npies wyje dziesiąta\nrobię śniadanie\ntrzydziestotrzyletnia udręka\nszlag trafił odwołano\nzmartwychwstanie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "lapidarnie",
+    "body": "zimą srogą\nchowaliśmy się w ramionach\ngrzaliśmy się miłością\n\nwiosną zieloną\nmówisz zakwitło\nuwierzyłem w przyszłość\n\nlatem upalnym\nkradniesz mi siebie\nmrozisz milczeniem\n\njesienią żółto brązową\nliść krótki posyłam\nkocham cię mój mały",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "uzależniony",
+    "body": "alkohol piłem\nkobiety kochałem\nmoże odwrotnie\nalkohol kochałem\na kobiety piłem\n\nuzależniłem\nsię\nleczyłem z miłości\n\nżycie bez przyjemności\n\npalę\nna szczęście dalej\nprzyjemnie\nzabijam\nsię",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "zakupy",
+    "body": "miłość kupiłem\nw supermarkecie\nw promocji\ndostałem Ciebie\nw bonusie\nszczęście\nteraz\njuż dobrze będzie\nmimo że miłość\nkrótki ma\ntermin przydatności",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "surrealistycznie",
+    "body": "zatłoczone knajpy\nwylatują w powietrze\nsamoloty pasażerskie\ncałują wieżowce\ndzieci z kapustą\nzapeklowane w beczce\n\nw fotelu z pilotem\ndymiącą fajką i kawką\nchcę jeszcze i jeszcze\nby ktoś wreszcie\nodstrzelił mnie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "z cierpienia",
+    "body": "głowa rozbita\nw pijackim amoku\nserce złamane\nkolejnym rozstaniem\nto nie cierpienie jedynie ból\n\ncierpienie bracie to\nnieskończoność\nnieoznaczoność\nniedopowiedzenie\nnie zachwycisz nim",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "duma",
+    "body": "ze łzą w oku\nscenariusze układam\nw głowie\nz myślą o dziecku\nz myślą o tobie\ndopieszczam detale\n\nwiem\nbyłoby łatwiej\ngdyby łza\npopłynęła dalej\n\nscenariusze\ndokładne\njuż gotowe\n\nżycie i tak\nwszystko spieszy\nimprowizował\nbędę dalej",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "śnić",
+    "body": "powiedz mi\nże to nie sen\nże kochasz mnie\nże ja ty i dziecko\nna wyspie bezludnej\nżyjemy\ndostatnio\npaskudnie\n\njeżeli to sen\nbłagam\nnie budź mnie\n\njeszcze chwile\ntak podrzemie\ni zadzwonię\n- co u ciebie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "zima",
+    "body": "pod stopami\nżółte marzenia\ncichutko szeleszczą\n\nherbata z malinami\nto prawie jak\ngorące usta\n\nfajka i tytoń\no wdzięcznej nazwie\n„byłaś tu”\n\nna noc\nłóżko grzeszne\naspiryna z termoforem\n\n- zima idzie\nzimna Pani\n- mróz",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "wymieranie",
+    "body": "popęd\npędzi kręci\nświatem tym\nsex maszyna\npsuje się\nnie staje\nchromosom Y\nkrótki\ncoraz krótszy\nkróciutkim\ndogodzić Babie\n\ndzieworództwo\npo Nas\nw boskim planie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "uśmiech szczerbaty",
+    "body": "i podskok\n\nze strachem\nw kitlu białym\nzmierzyłem się\n\nsny czarniejsze\nniż kitel\nsię okazały\n\nstrach umarł\nząb poległ\nna polu chwały",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "mono(po)log",
+    "body": "ból ból ból\nwąt-\n-roba-\n-ku\nco toczysz jak czerw\nmiał być\nMars-\n-kość\njest\ncedwahapięćoha\nnie kocha\nwypita zbita\nOna też\n\nsucha śmierć",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "bez końca",
+    "body": "niewielu\nTych\nco doświadczyło\n\nniewielu\nTych\nco zrozumiało\n\nniewielu\nz Tych\nprzemówiło\n\nniewielu\nz Tych\nwysłuchano\n\na wielu\nz Tych\nskazano\n\nreszta musi\ntak bardzo chcę\nu-wierzyć",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "ja - zabawka",
+    "body": "miś pluszowy\nprzytulany\nw łóżku szeptał\n-kocham cię\n\ndzisiaj niemy\nzaniedbany\nw pudle krzyczy\n-wyrzuć mnie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "dziecięce zabawy",
+    "body": "",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "bawiłem się",
+    "body": "w chodzenie stópkami\ndotykając stópka stópkę\njedna za drugą\nnie spiesząc się nigdzie\nuważnie to robiąc\n\nteraz stópka za stópkom\npowoli bezpiecznie\nnie śpiesząc się\nsmakować chcę życie\nsmakować miłość\nsmakować Ciebie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "żart Stwórcy",
+    "body": "stworzony\nby być\nby mieć\n\nzastanawiam się\nczy być\nczy mieć\n\nOn jest\nOn ma\n\ntylko\n\nnie zastanawia się",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "hartowany",
+    "body": "ostatni stopień\ntwardości\nnie płaczę\n\nlecz łatwo\nzbyt łatwo\npękam",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "z(a) tobą",
+    "body": "chcę podążać\ntwoim śladem\nnie idź więc\npo asfalcie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "prawie raj",
+    "body": "tą -kocham\nczy kocham- tę\ngubię się\n\ntą\nkocha(łe)m szczerze\nkończyć nie chcę - muszę\n\ntę\njuż kochać będę\nbronię się - słabnę\n\ntę -kochać- tą\nto beznadziejne\nkochać dwie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "być albo ...",
+    "body": "włosy wyłażą same\nusuwam zęby\nnerkę\nucinam nogę\nrękę\nwciąż tak samo\nboli być\njutro\nwydłubie mózg\n\nmoże być",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "być albo ...",
+    "body": "włosy wyłażą same\nusuwam zęby\nnerkę\nucinam nogę\nrękę\nwciąż tak samo\nboli być\njutro\nwydłubie mózg\n\nmoże być",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "za chwilę",
+    "body": "bez znaczenia\npięć minut\npięć dni\nprzyzwyczaiłem się\n\nfajka\n\nile czasu trzeba\nby zobaczyć\nBoga\nbiałe króliczki\nCiebie\n\na elektroniczny świat\ntaki cichy\nw środku nocy\ndnia\n\nkrzyk nie pomaga\npiszę",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "... w milczenie.",
+    "body": "prawda\nnie może być naga\nprawdę\nmusisz odziać\nby nie mogli\nzgwałcić\n\nciebie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "pamięć i ból",
+    "body": "bez nadziei\numiera czas\nz czasem\nsię twardnieje\neroduje\n\nostre kawałki mnie\nniech kłują\npod powieką\nbeznadziejnie\nbez nadziei",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "laureat",
+    "body": "wyróżniło\nwyróżniające grono\nzgniłe\ngorzkie\n\nzza biurka\nzza węgła\n\nwyróżniło\ngłowę ścięło\nświątynie wzniosło\nku czci wyróżnionego",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "(azyl)",
+    "body": "zamknąć się\nnie wychodzić\nobok siebie stać\nszkodzi\n\nzamknąć się\nnic nie mówić\nz sobą gadać\nszkodzi\n\nzamknąć się\nprzytrzasnąć drzwiami\nże zaboli\nnic nie szkodzi",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "bez Pana",
+    "body": "panem kto\nciała tego\nże gnije\nże za dotykiem wyje\nże ma mnie\n\npanem kto\nmyśli tych\ndobrych złych\nskąd dokąd biegną\nnie ma-m ich\n\npanem kto\nduszy tej\nnieśmiertelnej uniwersalnej\nwidziałeś ją\n- ja nie",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "odruchy",
+    "body": "bezwarunkowo\nw miłość tak wielką\nwyposażyła mnie natura\nskąpiąc łez\ndo obrony\n\nwarunkowo\nszlifuje kunszt\nrzucania nożem",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "apokalipsa_",
+    "body": "kolejne zmartwychwstanie\ntym razem Kowalski\na tydzień dopiero się zaczął\n\ngodzina trzynasta trzynaście\n\nwczoraj widziałem\nŚmierć - odeszła\nprowadząc Boga pod rękę\n\ncałkowity zakaz palenia",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "masochistycznie",
+    "body": "przyjemnie\nrozgrzebać wspomnienie\nniech pali - żre\n\ndobić się\nbosa novą saksofonem\ndymem z fajki\n\nna cholerę\nzostawiłaś słonia\nz zadartą trąbą\n\nna szczęście",
+    "source": "wiersze1.txt"
+  },
+  {
+    "title": "wyliczanka dla taty",
+    "body": "na raz\ntrzask\nminął czas\n\nna dwa\nzmarszczka\nsiwy włos\nniemy głos\n\nna raz\nna dwa\nna trzy\nzdjęcia nas\nzatrzymany czas",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "rozkosze",
+    "body": "drogą zieloną\ndrogą z mchu\nw przepaść bez dna\ndo chmur\n\njeść winogrona\njeść słoneczniki\nupijać kroplą dżdżu\n\ndrogą zieloną\ndrogą z mchu\nw przepaść bez dna\nnago do chmur",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "aleje poprawności politycznej III",
+    "body": "nie po drodze mi\n\ngdzie kocie łby\nszlifowane jak garby\nbraci moich\n\ngdzie lampy snopem\nrelatywistycznych prawd\nzaciemniają cel\n\ngdzie niebieskie niebo\ni gwiazdy z tombaku\nna drzewcach zawisły\n\ngdzie pieniądz w żyłach\nzamiast krwi\nnie po drodze mi",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "jawa",
+    "body": "zamyśliłem się\nna chwilę\ncałe bycie\n\nzmyśliłem\nsiebie\nnasze życie\n\nłokciem mnie trącasz\nryzykownie\ntycie",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "kroczek pierwszy",
+    "body": "tak niezdarnie\nsama wstała\nstoi sobie\ntaka mała\n\npierwszy kroczek\njuż tuż tuż\na tu nagle\nwzbił się kurz\n\nnic nie szkodzi\nme kochanie\njutro chwycę\nmałą Hanie\n\njutro w tyle\nświat zostanie",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "wena mać",
+    "body": "poeta dużo\nsię chwali\nże może\nże może morze\n\nza dziwki\nza zdrowie\nza wenę\n\ngdy sucha\nto morze\na może\n\njakie to piękne\nto morze\njakie to piękne\nże może\n\nbutelki w wierszach\nwiersze w butelkach\npoeta w morze",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "sztuka epistolarna",
+    "body": "elity listy piszą\nostatnio zbiorowe\na jakże otwarte\n\nkoszule rozdzierają\nDziady sprzedają\nalibi niewinnym\n\nwywyższy lud elity\nzbuduje egidy\nw tumulcie poniesie\n\nmecenasi płacą\n\n       Sincerely, poeta",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "statut kobieta",
+    "body": "w środę urząd pełnomocnika rządu\n     do spraw równego statusu\n     kobiet i mężczyzn\n     ma wolne\n\nśroda jest dobra\nmożna nienawidzić\n\nw środę nienawidzę\nmężczyzn\nw środę nienawidzę\nboga\n\nw resztę dni nienawidzę\nkobiet",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "rewolucje",
+    "body": "czerwone były sztandary\nbo we krwi maczane\n\ndziś sztandary wyblakły\nwysuszone pomarańczowe",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "rok 1989",
+    "body": "Ja\n______________________\n\nplecy\npieniądze\nco to nie śmierdzą\n                           2004\n                                   raj",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "skansen socrealistyczny",
+    "body": "miasto to robotników\nwygodne\nbo czołgi\njedynie miały swobody\n\nniestety tylko pomnikom\nłby spadały\na bezrobotni\nrozdają bilety",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "full contact",
+    "body": "nie lubię ryzyka\nale gna mnie do\nsportów ekstremalnych\n\nżycie kopie mnie w dupę\na ja z impetem\nwalę głową w mur\n\nna pytanie\nco słychać\nodpowiadam - świetnie\n\ni\nwypinam\nsię !",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "śmiertelna nuda",
+    "body": "klik onet.pl\nklik onet.pl\nklik onet.pl\n\nbzzzzyyyyy\n!\nśmierć\n\nklik google.pl\n     śmierć - zwykle w lp 1. ‘ostateczne\n     ustanie czynności życiowych organizmu;\n     fakt, że ktoś umarł; koniec życia, zgon’\n     2. ‘chwila, w której człowiek umiera,\n     przestaje żyć; umieranie’\n     3. ‘pozbawienie kogoś życia,\n     odebranie sobie życia’\n     4. ‘w sztuce: uosobienie śmierci,\n     szkielet ludzki z kosą w ręku; kostucha’\n\nklik onet.pl\nklik onet.pl\nklik\n\nklik\nn",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "u Lali",
+    "body": "ta sama knajpa\nkategoria cztery\n\nprestigitator czaruje z wymiętej kartki\nmożna pić\n\nprestigitator czaruje z dwóch kartek\nwymięte jury\n\nzachwycony kosz\nmożna pić",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "kołek osinowy",
+    "body": "przynajmniej raz dziennie\nlustruję się dla zdrowia\n\non chce lustrować\nwampiry",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "za pracą",
+    "body": "w obuwniczym\nchciałem kupić buty\nna kolana\n\npukając się w głowę\npani wysłała mnie\ndo diabła\n\nten nie pytał po co\nwiedział i zrobił\npodkuł wypastował\n\nwłożyłem garniak\nberet z antenką w dłonie\nzdarłem lakierki",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "państwo bezprawia",
+    "body": "w zoo zebrała się rada\nw imię celu najwyższego\nniewinny został skrzywdzony\n\npierwszym dekretem\nzniosła policję\nbo złapała lisa\n\npotem sąd\nbo lisa na śmierć skazał\na to był niedźwiedź\n\ncieszyło się zoo całe\nlisa pośmiertnie odznaczyli\na złodziej kradł\n\ni tak cieszyliby się dalej\nwolni od błędów wybaczeń\nlecz\n\nwidząc to dozorca\nzoo zamknął\ntabliczkę wstawił\n\nrzeźnia",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "dwa serca",
+    "body": "„jednego serca tak mało”\n                   Adam Asnyk\n\ntwoje serce\nmiałem w dłoni\ndziś żałuję że\nnie zjadłem\n\nmoje serce\nw twojej dłoni\ndawno już\npożarte",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "poprawiny",
+    "body": "przedmiotom przypisuje magiczną moc\nludziom błędy\n\notworzyć teczki\nzadąć w złoty róg\n\ngłupcowi nie potrzebny sznur\nmantra poety",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "upgrade 10.1",
+    "body": "po zainstalowaniu\nbyłem pewien\nzadziała\n\nbłędy wciąż te same\nz wersji 1.0\nsztuczne kwiaty\ni słowa wyświechtane\n\nsystem wisi\naccess denied",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "sny",
+    "body": "kolorowych snów się życzy\nmoje są nagie\n\nśpię z nimi\nty mówisz że zdradzam\n\nnie gaś światła\ndo łóżka przychodź naga\n\nzazdrosne będą sny\ndrzemka na śniadanie",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "turysta z Japonii",
+    "body": "do córki jadę\nza daleko\n\ngrzeczny\nbardzo grzeczny\n\nz aparatem o wiele za tanim\na mimo ze pstrykam\nz uporem japończyka\nmało mi\nCiebie\n\noczy mam skośne z miłości",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "nałóg",
+    "body": "rano\ndymem smakuje\nkawa i do widzenia\n\ndzień\ncały głoduję\nzerkając na drzwi\n\nnocą\nnajlepiej smakujesz mi\nnaga otulona w sny",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "kolaps",
+    "body": "za laskiem tym\nza drogą tą\nza blokiem pierwszym\ndrugim\ntrzecim\nmiasto\n\nbiegnę\nnogi łamię\nstalówkę\n\nza trzeci\nza drugi\nza pierwszy blok\nza drogę tą\nza lasek ten\ndo siebie",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "lustro",
+    "body": "\"był fajnym kompanem\"\n\nsłuchał wspaniale\npłakał\ngdy ja płakałem\nśmiał się\ngdy ja się śmiałem\nlecz nic nie mówił\ni tym mnie wkurzył\n\nbrzdęk!\n\nz tłumem pijanym\npić nie umiałem\nszkło posprzątałem",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "spreparowany",
+    "body": "będzie kat\n(olik)\nżony dzieci\n\nsędzia za\n(am)\nbony rozgrzeszy\n\nideologia\nstworzona przez\n(boga) tego\n\nspod tęczy\nco rządzi\ni dzieli",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "z Janem Pawłem II",
+    "body": "właśnie teraz\nchcę wybrać się\nz Tobą w drogę\n\ndroga ta dziwna\n\ni wiem\nże teraz gdy chcę\nzrobić tego nie mogę\n\nnadzieję mam\ndogonić Cię\ngdy czas na mnie przyjdzie\n\na teraz właśnie teraz\npo śladach twych biec\nżyć miłością",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "pi razy oko",
+    "body": "w szkole nauczyli\nrozwiązywać krzyżówki\npotem kazali żyć\n\nnijak nie mogę\ndopasować haseł\nnieuleczalna dysleksja\n\ni liczyć nauczyli\npole koła pięć\nlicz na siebie\n\nużywam kalkulatora\nszukując Boga\npi",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "z grubej rury",
+    "body": "krótki będzie to wiersz o miłości\nchoć miłości pozostają na cale życie\ni łażą za mną\nkrótki będzie bo pisać się nie chce\na resztę tego czasu spędzę kochając\nbanalne banalny\nale to wiersz o miłość\n\nkocham Cię\ni to\nco w nocy\nprzy okazji\nr o b i s z\ngdy nie śpisz\n\nprzy okazji kocham Cię",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "gin-ekolog",
+    "body": "z robotnikami pracowałem\nza mały jestem\n\nz inteligentami robiłem\nza duży jestem\n\nz kobietami czaruję\nna łonie natury",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "po robocie",
+    "body": "teraz wszystko jest takie\ngładkie\nmiłe i miluchne\n\npsa sierść\ndwa razy milsza\ncodzienny kubek do kawy\ngładszy trzy razy\na twoja skóra\nzawsze była\njedwabniejsza\n\nzaczynam się wstydzić\nswoich dłoni\ndiamentowe",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "ogrodnik",
+    "body": "\"firmy badylarskie maja się dobrze -\n                      kto kochał badylarza\n                    nie pokocha ogrodnika\"\n\nlubiła jabłka\nczęstowała  j e d z\ngenetycznie zmienione\n\nczerwone\nwłosy kolorowe\ndla mnie pseudonim\n\nnie zdradził\nucięty serdeczny\npokazał drogę\n\nz ogryzka\nwydłubywałem pestki\nteraz rośnie\n\norzech",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "majowe życie",
+    "body": "miedzy pierwszym a trzecim\nteż się świętuje\nz lenistwa\n\nw weekendy żyjemy w łóżku\nzegary spocone szaleją\nmy bijemy rekordy\n\nw pracy odpoczywają",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "alimenty",
+    "body": "pecunia non olet\n\nzawsze ich mało\nbez wartości\ncuchnę ja\n\nponoć\nnie można kupić\nmiłości\n\nchętnie sprzedam\nbo się nie mieści\n\ncórka daleko\nnie umie czytać",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "wiersz pornograficzny",
+    "body": "pisarz był\nco zamiast gęby miał dupę\na zamiast dupy miał pupę\n\nbękart poeta\nzdradzał miłości alkowy\naczkolwiek nie swojej\n\nodbitki z foto jokera\nw świetle jupiterów\ndociski na dłoni skrywał\n\nw ostatnim rzędzie\nw czerwonej sukience\npuste miejsce",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "miłość w podtekście",
+    "body": "13:50\n\nłóżko mam zarwane\ni noce\npod nim książki\n\nmądre bynajmniej\nnic wspólnego z seksem\nnie czytam\n\nlubię błędy\nna twoje przyjście\numyłem podłogę",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "czas miłości",
+    "body": "spaceruję\n\ngładkie niebo\nsummer time\ntylko davis’owski\n\ntrąbka dla dreszczy\njak ty\ndla miłości\n\ntermometry już się pocą\nmy zrobimy to\nza chwilę",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "tęczowy",
+    "body": "równaj z gejami\nlewą marsz\nhomogenizowani\n\njestem homofobem\nmam tęczowy policzek\ndrugi nadstawiam",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "wolniejszy wolny",
+    "body": "jak żółw\npowolny\njak ślimak\nślimacze się\njakoś nie gna mnie\n\nmam łóżko\nmam pióro\nmam stół\nmam dziurę w kieszeni\nmam wszystko W\n\nskorupie",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "A-T-G-C-T-A-C-A-G",
+    "body": "(poezja dna)\n\nA-S-N-Y-K\nB-A-C-Z-Y-Ń-S-K-I\nrekombinacja trwa\nH-E-R-B-E-R-T\nM-I-C-K-I-E-W-I-C-Z\nK-O-N-C-E-W-I-C-Z\nmiłosz ma nobla\nN-O-R-W-I-D\nS-T-A-S-Z-E-W-S-K-I\nświetlicki z rozkoszą wycięty\nS-Ł-O-W-A-C-K-I\nN-O- I- J-A\n\npoetyckie DNA",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "białe brzegi",
+    "body": "nad Tamizą\nw końcu będę odmieńcem\nskórę włożę już bez łuski\nfajkę pyknę dla przyjemności\n\ndoceniony\n6 funciaków za godzinę stać mnie\nna wszystkie te Angielki\nbez miłości z polskim masłem",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "wojna światów",
+    "body": "prowadzę wojnę\nchoć. nie\nwalę w mordę\nsłowa nie kąsają\na chciałbym\n\nzimna wojna\noczy się mijają\nręce w kieszeniach\nzostają na powitanie\ngrzeją się\n\nbiała flaga\nutknęła\nw połowie masztu\nmały rozjemca\nzaczyna mówić",
+    "source": "wiersze2.txt"
+  },
+  {
+    "title": "szczęście",
+    "body": "głupek\n\npomaga\n\nnic nie ma\n\ngłupek\n\njak kocha\n\nniekochany\n\ngłupek\n\npisze wiersze\n\nnic nie wie\n\ngłupek\n\ngłupek\n\njeszcze się śmieje",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "rok 2004",
+    "body": "życz mi\n\nśmierci\n\nnie jutrzejszej\n\nlecz wczorajszej\n\nwczoraj\n\nto zepsułem\n\nżycie\n\nsiebie\n\nnie naprawię",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "palec Boga",
+    "body": "wezmę z życia\n\nco mogę\n\npalec\n\nmilimetr\n\njeszcze trochę\n\ni\n\nbędę\n\nna nim\n\nwisiał",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "współczesna",
+    "body": "zboczyła sztuka\n\nw zaułek\n\nślepy\n\nkupiła krytyka\n\nz laską\n\nbiałą\n\non mówi\n\n- piękna",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "tato",
+    "body": "gdy marzenia\nstaja się rzeczywistością\npragnienia ciałem\nmałą Haneczką\nwypada\nupaść na kolana\ni dziękować\nmatce\ndziękować\nBogu",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Cud prawdziwy",
+    "body": "nie pytaj\nczy są cuda\nnie pytaj\nco to cud\nnie pytaj\n\nodpowiem tylko\ndziecko\nHaneczka\nnajwiększy\nCUD",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "kwesta",
+    "body": "orkiestra gra\n\nfałszuje\n\nżebrzą dzieciaki\n\npaństwo kradnie\n\nbaluje\n\npłacisz podwójnie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "ja malkontent",
+    "body": "ty\n\nmi się podobasz\n\ni piersi\n\njak mówisz\n\nco mówisz\n\nmów\n\njak marzysz\n\no czym marzysz\n\nmarz\n\ndotyk pierwszy\n\ntrzeci lubieżny\n\npieść\n\nżycie\n\nChyba\n\nsię podoba",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "mój świat",
+    "body": "u mnie\n\nnie ma\n\ntarć\n\ngrawitacji\n\nkocham\n\nodmienia się\n\nprzez wszystkie\n\nprzypadki\n\ni",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "z dymku serduszko",
+    "body": "przeszłość\n\nskręcić kark chce\n\nz mozołem\n\npatrzę w lewo\n\nwolałbym w prawo\n\nprzed siebie\n\nprzyszłość słyszę\n\nto mówi\n\nOna\n\nwieczór\n\n-\n\npyknę fajkę",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Chiny",
+    "body": "uniform uniformizacja\n\nwtopić\n\nzatopić\n\nutopić\n\nsię\n\nby nie\n\nbyć\n\nśmiesznie wygląda\n\nten\n\nbez butów\n\nja\n\nbez ego",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Etos pan Micha",
+    "body": "Panie Mich\nnik-niesz już\nw oczach mych\n\nPanie Mich\nnik-t już\nnie uwierzy ci\n\nPana Mich\n-a pełna\nnik-t prócz ty!",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "słodka łezka",
+    "body": "będą chwile\nsmuteczków\ngdy łza\nw oku\nzakręci się\n\npozwól jej płynąć\nnie wstydź się\n\nja obiecuję\nze szybko łezka\nw najsłodszy\ncukierek\nzmieni się",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "wymieranie",
+    "body": "popęd\npędzi kręci\nświatem całym\nsex maszyna\npsuje się\nnie staje\nchromosom Y\nkrótki\ncoraz krótszy\nkróciutkim\ndogodzić Babie\n\npartenogeneza\npo Nas\nw boskim planie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "po przyjacielsku",
+    "body": "gdy pomysł na śmierć\nrozczaruje\n(większość wygląda\nmało estetycznie)\n\npomysłu na życie\nbrak\n(rodzina kariera\nwegetacja\nbrzmi nieźle\nale\nsię\nśmierdzi)\n\nkocha cię\npies\nkochaj z nim\n\ngryź\nbierz",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "wolny",
+    "body": "zabiłaś nadzieje\ni czuję się wolnym\npo cierpię chwile\nlecz teraz przyjemnie\nza siebie się nie obejrzę\nrozum serce znów goni\nza chwilę odetchnę\nod nowa zacznę\ntym razem spłonę",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "okradziony",
+    "body": "facet ma\nfajnie\nzrobi dziecko\ni już\n\nnie chce mieć\nfajnie\nchce moje dziecko\ni już",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "jem i piję",
+    "body": "każdego dnia\njak maszyna\nwstaję\nmyję się\nubieram\njem piję\ni żyję\n\nprzecież nie chce\nmi się żyć\ntylko\njeść i pić",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "ideały",
+    "body": "wczoraj\nrobotnik uwierzył\nw wolność i sprawiedliwość\nswoje państwo\nludowe robotnicze\nobalił\n\ndziś\nAGORA - na agorze\nbezrobotnego\nnikt nie widzi\nnikt nie słucha\n- niech zdycha !",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "za granicą",
+    "body": "obdarli mnie ze\nskóry\nwłożyłem pancerz\n\nchciałem sprzedać\nduszę\nnie znalazłem kupca\n\numieram ze strachu\ngranicę\nz rozkoszą przekroczyć",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "fatamorgana",
+    "body": "nadzieja\ngłupie gadanie\n- będzie dobrze\nmoje ty kochanie\n\nskazę ADA M\nmam w genach\n- tak już pozostanie\nmoje ty kochanie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "pamięć",
+    "body": "a poszła\nmi stąd\ni się\nnie ogląda\n\nbo\nzapłaczę\nzapomnę\nzatracę\n\na poszła\nmi stąd\na wzniosę świątynię\nz marzeń",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "nasycenie",
+    "body": "ból jest po to\nby bolał\na!\nłzy są słone\n\nmój ból\nprzestał boleć\na-\nłzy skrystalizowały",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "zapachy",
+    "body": "czerwone\nolbrzymie\npachnące\njabłko\nkroję na pół\n\nucieram\nkarmię córkę\n\ndruga połowa\nw gorących twych\n\nrękach\n- jedz\n\nmiłość -\n(się nie dzieli)\nintensywniej szaleje\nfermonami",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "globalny bożek",
+    "body": "zaciskasz pętle\n\nby dopiąć\n\nkołnierzyk biały\n\nsmycz w dłoni dzwoni\n\nrespirator zielony\n\npodaje tlen\n\nposłusznie\n\nposąg boga szlifujesz\n\nby modlić się",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "globalny camp",
+    "body": "i m i ę\n\n-\n\nnie bądź\n\npin-EM",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "tatuaż",
+    "body": "firmowe stringi\n\nza ciasny podkoszulek\n\noryginalny\n\nvan Gogh [van Gag]\n\nna bicepsie\n\nna dupie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "DIALOG WEWNĘTRZNY",
+    "body": "– czyli cykl anty-wierszy\n\nkłamstwo\n\n„    ”\n\n***\n\nzamyślenie\n\n -\n\n***\n\nkrzyk\n\n!\n\n***\n\nkoniec\n\n.\n\n***\n\nprawda\n\n***",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "billboard",
+    "body": "jutro będzie nowy\n\nbardziej czerwony\n\no ton wyższy\n\nuwielbiam ludzi\n\nz rozdartą gębą\n\n- ja !!!",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "-holik też",
+    "body": "nienawidziłem samochodów\n\nmechanik to pijak\n\na mój ojciec spec\n\nja lat - siedem\n\nnienawidzę samochodów\n\nnie mam prawa jazdy\n\ngnam bez Hamulców\n\nja lat – razy pięć",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "przerzutnia",
+    "body": "przerzuciłem się przez\n\nsłowo. wers złamałem\n\nkropka nogę\n\n.wyszedł wiersz",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "bon apetit",
+    "body": "pod lamperią\n\nfeeria smaków na ceratce\n\npanienka z okienka\n\ntłuszczem ocieka\n\n- smacznego\n\nz akcentem warszawskim\n\na mnie się ścina\n\nkrwisty befsztyk\n\nkoniec serwetki",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "poecie",
+    "body": "zwietrzyło zwierze zakąskę\n\npióro puste pogania\n\ntętnicę tnie trzewia\n\npisze\n\nparska przeklina połyka\n\nmodły mantry mamrocze\n\npółmisek pełen pożera\n\nduszę",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "filatelista",
+    "body": "nowy. znaczek\n\nz wielkim czerwonym sercem\n\nbez ząbka\n\nten potłuszczony\n\npogięty pognieciony\n\nportret\n\nseria\n\nbez jednego najdłuższego\n\nale z niemowlakiem\n\nIdealny\n\nklaser\n\nw połowie pełny\n\nkancer\n\nza to w skórze",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "prosty Świat",
+    "body": "mówisz do mnie\n\n-Adaś\n\nja biegnę i przynoszę\n\nkwiaty\n\npytasz mnie\n\n-kochasz\n\npowinienem był powiedzieć\n\nbardzo",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Łódź–Racibórz-Łódź",
+    "body": "15 h\n\n(córeczko to taka sztuczka\n\nnie zostawiam Cię\n\nja tylko wyjeżdżam)\n\nmgły się rozlały\n\npo polach\n\njak mleko\n\npo stole\n\nnad którym wciąż\n\npłacze\n\nwracam\n\ntak mi się zdaje",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "żebrze ciebie",
+    "body": "kieszenie wypchane\n\ntytoniem\n\ndymem\n\nwspomnieniami\n\nnie pytam\n\no ceny",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "menu",
+    "body": "wódki nie zamawiałem\n\nwódkę dostałem\n\nwódką się spiłem\n\nwódki nie piję\n\nmiłości nie zamawiałem\n\nmiłość dostałem\n\nmiłością się spiłem\n\nmiłość nie piję\n\nżycia nie zamawiałem\n\nżycie dostałem\n\nżyciem się spiłem\n\npijany żyję",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "wspak",
+    "body": "czekam na Cud\n\ncudA się\n\nzdarzają\n\nzdarzenia\n\nchodzą parami",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "idealny",
+    "body": "zamykam oczy\n\ni widzę\n\nsens\n\nby być\n\nchodzę\n\npoobijany",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "prawdopodobieństwo zdarzeń",
+    "body": "w zaczarowanej kuli\n\nzwykły świat\n\nw zaczarowanym świecie\n\nzwykłe kule\n\ninercja\n\nczasem jakieś\n\nzderzenie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "wielkie G-ie (osiem)",
+    "body": "szczyt\n\nzaszczytni\n\nzaszczycili\n\nszczytując\n\nsczytali\n\nsalda",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "poeta jak krowa",
+    "body": "koniec końców\n\nkoniczynę żrąc\n\nszczęśliwy\n\nkończę\n\nplacek\n\nczterolistny",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "modlitwa",
+    "body": "niebo.skłon\n\nchrzęst\n\nchrząk\n\nzdarte kolana\n\nniebo.rak\n\ntoczy",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "e - członek",
+    "body": "boś patriota\n\nnie\n\nkandyduj\n\nnie\n\nglosuj\n\nbo\n\nóje\n\nduje\n\npsuje\n\nkupuje\n\nmarnuje\n\nobiecuje\n\neliminuje\n\nmanipuluje\n\npodsłuchuje\n\nrelatywizuje\n\nprzemianowuje\n\nrozczłonkowuje\n\n               .",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "sztuka chodzenia",
+    "body": "potrafię zbudować\nzamek wielki\nz piasku\n\npuszczam tęczowe\nbańki mydlane\nw których widzę\nprzyszłość\nszczęście\n\nświetnie latam\nnie umiem\nchodzić",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "kochanka",
+    "body": "wybaczam że jesteś dziwką\n\nna Panią czekam\nco jednym gestem\nzmarszczki z czoła\nzetrze\nostatnim pocałunkiem\nschłodzi\nwe śnie w całun\notuli\nz sił całych\nprzytuli",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "ja w mniejszości",
+    "body": "(kłamstwa na transparentach\nnie maja statusu prawdy)\n\nźle się z tym czują\nw domach\nw klubach\nświnkują\nna ulicach\nświnkować chcą\n\nmoże Ty\npoświnkujesz\na ja lubię\nSEX",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "syty",
+    "body": "miłość zasmaczyć\n\nmlaskać\n\nz wiadra duszkiem\n\npo brodzie\n\nbyle się\n\nbyle nie\n\nbyle jak",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "relatywizm",
+    "body": "nie napiszę\n\nprawdy\n\nbo koniec\n\nwyryję w kamieniu\n\nkłamstwa\n\nto trwanie",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "mów do mnie jeszcze",
+    "body": "zawisło słowo\n\npod niebem\n\nnad ziemią\n\nna krzyżu\n\nucichło\n\nspisali słowo\n\nw księgach\n\nproroctwach\n\nna ścianach\n\ndyslektycy\n\nsłowo żywe\n\nmartwe pismo",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "kontinuum",
+    "body": "jutro - znów\n\nwczoraj - po raz pierwszy\n\ndziś  -",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "pępek świata",
+    "body": "j e s t e m\n\ne         e\n\ns    .    t  TU\n\nt         s\n\ne         e\n\nm e t s e j",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "narkotyk",
+    "body": "tele\n\nmam\n\nwizję\n\n  1\n\n  P\n\nT V N\n\n  T",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "dziesiąte piętro",
+    "body": "za oknem\n\ncztery ściany\n\nw kolorze białym\n\nspanie\n\ni krzesło połamane\n\nnie wygodnie mi\n\nna parapecie\n\nw dole\n\npoduchę\n\nrozkładasz\n\nramiona\n\nja\n\nza nisko\nświat",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Miłość",
+    "body": "z Tobą\ni przy Tobie\n\nmożna\nbekać\npierdzieć\ndłubać w nosie\nbez słów to wiemy\ndo siebie\nmlaskamy\nsiorpiemy\n\njak dzieciaki\ni nie marzymy",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "mężczyzna",
+    "body": "fenomen\nnomen omen\nwow! man\n\nmistrz zen\nnomen omen\nzeń leń",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "zrobię nic",
+    "body": "nie odpowiem ci\nnie mówiąc nic\nnie będę pleść\ntrzy po trzy\n\nnie zrobię nic\nnie robiąc nic\nnie dotknę drzwi",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "za ścianą",
+    "body": "za oknem\nza drzwiami\nza ścianą\n\nza mną\nza mnie\numierają\n\nza mną\n\nza mnie\n\nżyją",
+    "source": "wiersze3.txt"
+  },
+  {
+    "title": "Łódź",
+    "body": "ziemia obiecana\nżyzna\nnie obsiana\n\nziemia\nstu tysięcy bezrobotnych\ndumnych\ngłodnych\n\nziemia\nczterech kultur\nigrzysk\nwielkiej sztuki\n\nziemia obiecana\nopuszczona\nukochana",
+    "source": "wiersze3.txt"
+  }
+];
 
     const statusEl = document.getElementById("status-wczytywania");
-    const bladEl = document.getElementById("komunikat-bledu");
     const siatkaSpisuEl = document.getElementById("siatka-spisu");
     const listaWierszyEl = document.getElementById("lista-wierszy");
     const szukajEl = document.getElementById("szukaj-wierszy");
 
-    let wszystkieWiersze = [];
     let aktualnyIndeks = 0;
 
     function ustawSkaleCzcionki(skala, idPrzycisku) {
@@ -336,13 +1087,22 @@
     document.getElementById("btn-a-norm").addEventListener("click", () => ustawSkaleCzcionki(1, "btn-a-norm"));
     document.getElementById("btn-a-plus").addEventListener("click", () => ustawSkaleCzcionki(1.15, "btn-a-plus"));
 
+    function idzDoSpisu() {
+      const spis = document.getElementById("spis-tresci");
+      if (spis) {
+        spis.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.getElementById("btn-spis-gorny").addEventListener("click", idzDoSpisu);
+
     document.getElementById("btn-gora").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     function przejdzDoWiersza(indeks) {
-      if (!wszystkieWiersze.length) return;
-      aktualnyIndeks = Math.max(0, Math.min(indeks, wszystkieWiersze.length - 1));
+      if (!WIERSZE.length) return;
+      aktualnyIndeks = Math.max(0, Math.min(indeks, WIERSZE.length - 1));
       const cel = document.getElementById("wiersz-" + aktualnyIndeks);
       if (cel) {
         cel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -357,109 +1117,68 @@
       przejdzDoWiersza(aktualnyIndeks + 1);
     });
 
-    function parsujPlikTekstowy(tekst) {
-      const znormalizowany = tekst.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
-      const bloki = znormalizowany.split(/\n[ \t]*\n[ \t]*\n+/);
-      const wiersze = [];
-
-      for (const blok of bloki) {
-        const linie = blok.split("\n").map((l) => l.trimEnd());
-        while (linie.length && linie[0].trim() === "") linie.shift();
-        while (linie.length && linie[linie.length - 1].trim() === "") linie.pop();
-        if (!linie.length) continue;
-
-        const tytul = linie[0].trim();
-        const tresc = linie.slice(1).join("\n").trim();
-        if (tytul) {
-          wiersze.push({ tytul, tresc });
-        }
-      }
-        }
-      }
-
-      return wiersze;
-    }
-
     function renderujSpis(filtr = "") {
       const fraza = filtr.trim().toLowerCase();
       siatkaSpisuEl.innerHTML = "";
+      let widoczne = 0;
 
-      wszystkieWiersze.forEach((wiersz, idx) => {
+      WIERSZE.forEach((wiersz, idx) => {
         const pasuje =
           !fraza ||
-          wiersz.tytul.toLowerCase().includes(fraza) ||
-          wiersz.tresc.toLowerCase().includes(fraza);
+          wiersz.title.toLowerCase().includes(fraza) ||
+          wiersz.body.toLowerCase().includes(fraza);
 
         if (!pasuje) return;
+        widoczne += 1;
 
         const przycisk = document.createElement("button");
         przycisk.type = "button";
         przycisk.className = "link-wiersza";
-        przycisk.textContent = (idx + 1) + ". " + wiersz.tytul;
+        przycisk.textContent = (idx + 1) + ". " + wiersz.title;
         przycisk.addEventListener("click", () => przejdzDoWiersza(idx));
         siatkaSpisuEl.appendChild(przycisk);
       });
+
+      statusEl.textContent = fraza
+        ? "Znaleziono: " + widoczne + " / " + WIERSZE.length
+        : "Wierszy: " + WIERSZE.length;
     }
 
     function renderujWiersze() {
       listaWierszyEl.innerHTML = "";
 
-      wszystkieWiersze.forEach((wiersz, idx) => {
+      WIERSZE.forEach((wiersz, idx) => {
         const artykul = document.createElement("article");
         artykul.className = "wiersz-karta";
         artykul.id = "wiersz-" + idx;
 
+        const rzad = document.createElement("div");
+        rzad.className = "wiersz-naglowek-rzad";
+
         const naglowek = document.createElement("h3");
-        naglowek.textContent = (idx + 1) + ". " + wiersz.tytul;
+        naglowek.textContent = (idx + 1) + ". " + wiersz.title;
+
+        const powrot = document.createElement("button");
+        powrot.type = "button";
+        powrot.className = "wroc-do-spisu";
+        powrot.textContent = "^ spis";
+        powrot.addEventListener("click", idzDoSpisu);
 
         const tresc = document.createElement("pre");
         tresc.className = "wiersz-tresc";
-        tresc.textContent = wiersz.tresc;
+        tresc.textContent = wiersz.body;
 
-        artykul.appendChild(naglowek);
+        rzad.appendChild(naglowek);
+        rzad.appendChild(powrot);
+        artykul.appendChild(rzad);
         artykul.appendChild(tresc);
         listaWierszyEl.appendChild(artykul);
       });
     }
 
-    async function wczytajWszystkieWiersze() {
-      const zebrane = [];
-      const bledy = [];
-
-      for (const nazwaPliku of PLIKI_WIERSZY) {
-        try {
-          const resp = await fetch(nazwaPliku, { cache: "no-store" });
-          if (!resp.ok) {
-            bledy.push(nazwaPliku + " (" + resp.status + ")");
-            continue;
-          }
-          const buf = await resp.arrayBuffer();
-          let tekst = new TextDecoder("utf-8").decode(buf);
-          if (tekst.includes("\uFFFD")) {
-            tekst = new TextDecoder("windows-1250").decode(buf);
-          }
-          zebrane.push(...parsujPlikTekstowy(tekst));
-        } catch (err) {
-          bledy.push(nazwaPliku);
-        }
-      }
-
-      wszystkieWiersze = zebrane;
-
-      if (bledy.length > 0) {
-        bladEl.style.display = "block";
-        bladEl.textContent = "Nie udało się wczytać plików: " + bledy.join(", ");
-      } else {
-        bladEl.style.display = "none";
-      }
-
-      statusEl.textContent = "Wierszy: " + wszystkieWiersze.length;
-      renderujSpis(szukajEl.value);
-      renderujWiersze();
-    }
-
     szukajEl.addEventListener("input", () => renderujSpis(szukajEl.value));
-    wczytajWszystkieWiersze();
+    renderujSpis("");
+    renderujWiersze();
   </script>
 </body>
 </html>
