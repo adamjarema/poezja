@@ -1,6 +1,468 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i z bańki i z nogi — wiersze</title>
+  <style>
+    :root {
+      --bg: #f8f7f3;
+      --paper: #ffffff;
+      --ink: #161616;
+      --muted: #555555;
+      --line: #dcd9d0;
+      --accent: #161616;
+      --accent-ink: #ffffff;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 76px 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.65;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      padding: 24px 16px 18px;
+    }
+
+    .naglowek-wnetrze {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .nadtytul {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0 0 18px 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .pasek-narzedzi {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .grupa-czcionki {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--ink);
+    }
+
+    button.aktywny {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    .karta {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .wizytowka {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .wizytowka img {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      filter: grayscale(100%);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .notatka p {
+      margin: 0 0 4px 0;
+    }
+
+    .spis-naglowek {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .spis-naglowek h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .szukaj {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .szukaj:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .komunikat-bledu {
+      display: none;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .siatka-spisu {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .link-wiersza {
+      display: block;
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .link-wiersza:hover {
+      border-color: var(--ink);
+      background: var(--paper);
+    }
+
+    .wiersz-karta {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 24px 22px;
+      margin-bottom: 20px;
+    }
+
+    .wiersz-karta h3 {
+      margin: 0 0 14px 0;
+      font-size: 1.15rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .wiersz-tresc {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .nawigacja-dolna {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      z-index: 20;
+    }
+
+    .nawigacja-dolna-wnetrze {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .wizytowka {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+        letter-spacing: 0.06em;
+      }
+
+      .wiersz-karta {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="naglowek-wnetrze">
+      <div class="nadtytul">adam różalski → w i e s z c z u</div>
+      <h1>i z bańki i z nogi</h1>
+      <div class="pasek-narzedzi">
+        <div class="grupa-czcionki" aria-label="Wielkość czcionki">
+          <span>Czcionka:</span>
+          <button type="button" id="btn-a-minus">A-</button>
+          <button type="button" id="btn-a-norm" class="aktywny">A</button>
+          <button type="button" id="btn-a-plus">A+</button>
+        </div>
+        <a href="#spis-tresci"><button type="button">Spis tytułów</button></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="spis-tresci" class="karta">
+      <div class="wizytowka">
+        <img src="20220916_133734.jpg" alt="Portret autora" />
+        <div class="notatka">
+          <p>zawód fizyk</p>
+          <p>znak zodiaku wodnik</p>
+          <p>hobby kobiety</p>
+        </div>
+      </div>
+
+      <div class="spis-naglowek">
+        <h2>Tytuły wierszy</h2>
+        <span id="status-wczytywania" class="status">Wczytywanie z plików...</span>
+      </div>
+
+      <input
+        type="search"
+        id="szukaj-wierszy"
+        class="szukaj"
+        placeholder="Szukaj po tytule lub fragmencie wiersza..."
+        aria-label="Szukaj po tytule lub fragmencie wiersza"
+      />
+
+      <div id="komunikat-bledu" class="komunikat-bledu"></div>
+      <div id="siatka-spisu" class="siatka-spisu"></div>
+    </section>
+
+    <section id="lista-wierszy" aria-label="Treść wierszy"></section>
+  </main>
+
+  <nav class="nawigacja-dolna" aria-label="Nawigacja po wierszach">
+    <div class="nawigacja-dolna-wnetrze">
+      <button type="button" id="btn-poprzedni"><- poprzedni</button>
+      <button type="button" id="btn-gora">^ góra</button>
+      <button type="button" id="btn-dalej">-> dalej</button>
+    </div>
+  </nav>
+
+  <script>
+    const PLIKI_WIERSZY = ["wiersze1.txt", "wiersze2.txt", "wiersze3.txt"];
+
+    const statusEl = document.getElementById("status-wczytywania");
+    const bladEl = document.getElementById("komunikat-bledu");
+    const siatkaSpisuEl = document.getElementById("siatka-spisu");
+    const listaWierszyEl = document.getElementById("lista-wierszy");
+    const szukajEl = document.getElementById("szukaj-wierszy");
+
+    let wszystkieWiersze = [];
+    let aktualnyIndeks = 0;
+
+    function ustawSkaleCzcionki(skala, idPrzycisku) {
+      document.documentElement.style.setProperty("--font-scale", String(skala));
+      ["btn-a-minus", "btn-a-norm", "btn-a-plus"].forEach((id) => {
+        document.getElementById(id).classList.toggle("aktywny", id === idPrzycisku);
+      });
+    }
+
+    document.getElementById("btn-a-minus").addEventListener("click", () => ustawSkaleCzcionki(0.9, "btn-a-minus"));
+    document.getElementById("btn-a-norm").addEventListener("click", () => ustawSkaleCzcionki(1, "btn-a-norm"));
+    document.getElementById("btn-a-plus").addEventListener("click", () => ustawSkaleCzcionki(1.15, "btn-a-plus"));
+
+    document.getElementById("btn-gora").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function przejdzDoWiersza(indeks) {
+      if (!wszystkieWiersze.length) return;
+      aktualnyIndeks = Math.max(0, Math.min(indeks, wszystkieWiersze.length - 1));
+      const cel = document.getElementById("wiersz-" + aktualnyIndeks);
+      if (cel) {
+        cel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.getElementById("btn-poprzedni").addEventListener("click", () => {
+      przejdzDoWiersza(aktualnyIndeks - 1);
+    });
+
+    document.getElementById("btn-dalej").addEventListener("click", () => {
+      przejdzDoWiersza(aktualnyIndeks + 1);
+    });
+
+    function parsujPlikTekstowy(tekst) {
+      const znormalizowany = tekst.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+      const bloki = znormalizowany.split(/\n\s*\n+/);
+      const wiersze = [];
+
+      for (const blok of bloki) {
+        const linie = blok.split("\n").map((l) => l.trimEnd());
+        while (linie.length && linie[0].trim() === "") linie.shift();
+        while (linie.length && linie[linie.length - 1].trim() === "") linie.pop();
+        if (!linie.length) continue;
+
+        const tytul = linie[0].trim();
+        const tresc = linie.slice(1).join("\n").trim();
+        if (tytul) {
+          wiersze.push({ tytul, tresc });
+        }
+      }
+
+      return wiersze;
+    }
+
+    function renderujSpis(filtr = "") {
+      const fraza = filtr.trim().toLowerCase();
+      siatkaSpisuEl.innerHTML = "";
+
+      wszystkieWiersze.forEach((wiersz, idx) => {
+        const pasuje =
+          !fraza ||
+          wiersz.tytul.toLowerCase().includes(fraza) ||
+          wiersz.tresc.toLowerCase().includes(fraza);
+
+        if (!pasuje) return;
+
+        const przycisk = document.createElement("button");
+        przycisk.type = "button";
+        przycisk.className = "link-wiersza";
+        przycisk.textContent = (idx + 1) + ". " + wiersz.tytul;
+        przycisk.addEventListener("click", () => przejdzDoWiersza(idx));
+        siatkaSpisuEl.appendChild(przycisk);
+      });
+    }
+
+    function renderujWiersze() {
+      listaWierszyEl.innerHTML = "";
+
+      wszystkieWiersze.forEach((wiersz, idx) => {
+        const artykul = document.createElement("article");
+        artykul.className = "wiersz-karta";
+        artykul.id = "wiersz-" + idx;
+
+        const naglowek = document.createElement("h3");
+        naglowek.textContent = (idx + 1) + ". " + wiersz.tytul;
+
+        const tresc = document.createElement("pre");
+        tresc.className = "wiersz-tresc";
+        tresc.textContent = wiersz.tresc;
+
+        artykul.appendChild(naglowek);
+        artykul.appendChild(tresc);
+        listaWierszyEl.appendChild(artykul);
+      });
+    }
+
+    async function wczytajWszystkieWiersze() {
+      const zebrane = [];
+      const bledy = [];
+
+      for (const nazwaPliku of PLIKI_WIERSZY) {
+        try {
+          const resp = await fetch(nazwaPliku, { cache: "no-store" });
+          if (!resp.ok) {
+            bledy.push(nazwaPliku + " (" + resp.status + ")");
+            continue;
+          }
+          const buf = await resp.arrayBuffer();
+          let tekst = new TextDecoder("utf-8").decode(buf);
+          if (tekst.includes("\uFFFD")) {
+            tekst = new TextDecoder("windows-1250").decode(buf);
+          }
+          zebrane.push(...parsujPlikTekstowy(tekst));
+        } catch (err) {
+          bledy.push(nazwaPliku);
+        }
+      }
+
+      wszystkieWiersze = zebrane;
+
+      if (bledy.length > 0) {
+        bladEl.style.display = "block";
+        bladEl.textContent = "Nie udało się wczytać plików: " + bledy.join(", ");
+      } else {
+        bladEl.style.display = "none";
+      }
+
+      statusEl.textContent = "Wierszy: " + wszystkieWiersze.length;
+      renderujSpis(szukajEl.value);
+      renderujWiersze();
+    }
+
+    szukajEl.addEventListener("input", () => renderujSpis(szukajEl.value));
+    wczytajWszystkieWiersze();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pl">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>I z bańki i z nogi — wiersze</title>
